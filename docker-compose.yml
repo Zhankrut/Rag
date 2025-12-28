@@ -1,20 +1,17 @@
-version: "3.9"
-
 services:
-  chat-app:
-    build: .
-    container_name: multi-model-app
-    # Model endpoints / names are configured via environment variables
-    environment:
-      - LLM_ENDPOINT=${LLM_ENDPOINT:-http://localhost:8080}
-      - LLM_MODEL_NAME=${LLM_MODEL_NAME:-ai/llama3.2}
-      - EMBEDDING_ENDPOINT=${EMBEDDING_ENDPOINT:-http://localhost:8081}
-      - EMBEDDING_MODEL_NAME=${EMBEDDING_MODEL_NAME:-ai/mxbai-embed-large}
-    # Optional: keep container running for interactive use
-    stdin_open: true
-    tty: true
-    depends_on:
-      - qdrant
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              capabilities: [gpu]
 
   qdrant:
     image: qdrant/qdrant:latest
@@ -29,4 +26,4 @@ services:
 volumes:
   qdrant_data:
     name: qdrant_data
-
+  ollama:

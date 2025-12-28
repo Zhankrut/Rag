@@ -5,29 +5,30 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = OpenAI()
+client = OpenAI(
+    base_url="http://localhost:11434/v1",
+    api_key="ollama"
+)
 
 #breakign the pdf into chunks and embbed them in vdb
 
-EMBED_MODEL  = "intfloat/e5-large"
-EMBED_DIM = 2000
+EMBED_MODEL  = "nomic-embed-text"
+EMBED_DIM = 768
 
-splitter = SentenceSplitter(chunk_size=1000, chunk_overlap=200)
+splitter = SentenceSplitter(chunk_size=700, chunk_overlap=100)
 
 def load_and_chunk_pdf(path: str):
-    docs = PDFReader().load_data(file= path)
+    docs = PDFReader().load_data(file=path)
     texts = [d.text for d in docs if getattr(d, "text", None)]
     chunks = []
-
     for t in texts:
         chunks.extend(splitter.split_text(t))
-    
     return chunks
 
-def embed_texts(texts: list[str])-> list[list[float]]:
-    response = client.embeddings.create(
-        model = EMBED_MODEL,
-        input= texts, 
-    )
 
+def embed_texts(texts: list[str]) -> list[list[float]]:
+    response = client.embeddings.create(
+        model=EMBED_MODEL,
+        input=texts,
+    )
     return [item.embedding for item in response.data]
